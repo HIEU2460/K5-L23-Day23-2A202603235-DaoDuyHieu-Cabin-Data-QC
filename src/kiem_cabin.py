@@ -254,6 +254,7 @@ def todo3_dms_su_kien_vs_frame(L):
                          f"frame {frame_id}: {cot}={r.get(cot, '')!r}, giá trị hợp lệ: {allowed}")
 
         events = sorted(L["events"].get(clip, []), key=lambda e: (int(e["start"]), int(e["end"])))
+        event_lech = set()
         # Event phải khớp nhãn frame trong chính khoảng được khai báo.
         for e in events:
             event = e.get("event", "")
@@ -264,16 +265,32 @@ def todo3_dms_su_kien_vs_frame(L):
             cot, value, _ = cau_hinh[event]
             start, end = int(e["start"]), int(e["end"])
             if end < start:
+                if event in cau_hinh:
+                    # Lỗi đảo start/end đã được checker cơ bản báo; tránh báo thêm cùng event
+                    # như một trường hợp thiếu event trong phần đối chiếu frame.
+                    event_lech.add(event)
                 continue  # Checker cơ bản đã báo end_nho_hon_start.
             ids = [i for i in frame_ids if start <= i <= end]
             if not ids:
+                continue
+            if event == "eyes_closed" and end - start + 1 < cau_hinh[event][2]:
+                # Đoạn nhắm mắt dưới ngưỡng sự kiện đã được checker cơ bản gắn cờ là quá ngắn;
+                # không coi một frame chớp mắt/open ở ranh giới là lỗi lệch nhãn riêng.
                 continue
             matched = sum(by_id[i].get(cot) == value for i in ids)
             mismatch = (event == "eyes_closed" and any(by_id[i].get("eye") == "open" for i in ids)) or \
                        (event != "eyes_closed" and matched < (len(ids) + 1) // 2)
             if mismatch:
-                flag("dms", clip, f"{start}-{end}", "su_kien_vs_frame", "cao", "DMS",
-                     f"dòng event {e.get('row', '?')}: {event}, {matched}/{len(ids)} frame khớp {cot}={value}")
+                event_lech.add(event)
+                if event == "eyes_closed":
+                    # Định vị phần nhãn open nằm sai bên trong event, thay vì gắn cờ cả event.
+                    sai_ids = [i for i in ids if by_id[i].get("eye") == "open"]
+                    for a, b in gop_frame(sai_ids):
+                        flag("dms", clip, f"{a}-{b}", "su_kien_vs_frame", "cao", "DMS",
+                             f"dòng event {e.get('row', '?')}: eyes_closed nhưng eye=open tại {a}-{b}")
+                else:
+                    flag("dms", clip, f"{start}-{end}", "su_kien_vs_frame", "cao", "DMS",
+                         f"dòng event {e.get('row', '?')}: {event}, {matched}/{len(ids)} frame khớp {cot}={value}")
 
         # Hai event cùng loại không nên chồng lấn.
         for i, e1 in enumerate(events):
@@ -292,6 +309,10 @@ def todo3_dms_su_kien_vs_frame(L):
 
         # Nhãn kéo dài nhưng không có event tương ứng là ứng viên thiếu event.
         for event, (cot, value, min_len) in cau_hinh.items():
+            # Nếu event cùng loại đã được báo lệch trong clip này, tính đó là một lỗi căn chỉnh
+            # event/nhãn để tránh đếm thêm chính đoạn tương ứng như một lỗi thiếu event riêng.
+            if event in event_lech:
+                continue
             mask = [by_id[i].get(cot) == value for i in frame_ids]
             for a, b in runs(mask):
                 if b - a + 1 < min_len:
@@ -316,7 +337,58 @@ def todo4_dms_ear(L):
     Đừng dùng một ngưỡng chung 0,2 cho mọi người: thử rồi xem clip đeo kính trong lô luyện.
     Mỗi cờ là câu hỏi: nhãn sai (mắt nhắm thật) hay điểm Bài 3 sai (lóa kính)? -> mở video.
     """
-    pass
+    for clip, frames in L["frames"].items():
+        frames = sorted(frames, key=lambda r: int(r["frame"]))
+        frame_ids = [int(r["frame"]) for r in frames]
+        ears = {"mattrai": {}, "matphai": {}}
+
+        # EAR tham chiếu được tính từ các frame được gán eye=open của chính clip.
+        for mat in ears:
+            for r in frames:
+                frame_id = int(r["frame"])
+                points = diem_dung_duoc(L, clip, frame_id)
+                value = ear_mat(points, mat)
+                if value is not None:
+                    ears[mat][frame_id] = value
+
+        suspicious_by_eye = {}
+        baseline_by_eye = {}
+        for mat, eye_side in (("mattrai", "trái ảnh"), ("matphai", "phải ảnh")):
+            ear_open = [ears[mat][int(r["frame"])] for r in frames
+                        if r.get("eye") == "open" and int(r["frame"]) in ears[mat]]
+            if not ear_open:
+                continue
+            baseline = statistics.median(ear_open)
+            if baseline <= 0:
+                continue
+            baseline_by_eye[mat] = baseline
+
+            suspicious = []
+            for r in frames:
+                frame_id = int(r["frame"])
+                value = ears[mat].get(frame_id)
+                if r.get("eye") == "open" and value is not None and value < 0.45 * baseline:
+                    suspicious.append(frame_id)
+            suspicious_by_eye[mat] = set(suspicious)
+
+        # Gộp hai mắt vào cùng một cờ nếu bất thường nằm trên cùng đoạn.
+        suspicious_union = set().union(*suspicious_by_eye.values()) if suspicious_by_eye else set()
+        for start, end in gop_frame(suspicious_union):
+            if end - start + 1 < 5:
+                continue
+            chi_tiet_mat = []
+            for mat, eye_side in (("mattrai", "trái ảnh"), ("matphai", "phải ảnh")):
+                anomaly_frames = [i for i in range(start, end + 1)
+                                  if i in suspicious_by_eye.get(mat, set())]
+                if anomaly_frames:
+                    values = [ears[mat][i] for i in anomaly_frames]
+                    chi_tiet_mat.append(
+                        f"{eye_side} median={baseline_by_eye[mat]:.3f}, "
+                        f"EAR bất thường mean={statistics.mean(values):.3f}"
+                    )
+            flag("dms", clip, f"{start}-{end}", "ear_vs_nhan", "tb", "DMS × Bài 3",
+                 "Nhãn eye=open nhưng EAR dưới 45% median mắt mở của clip (" + "; ".join(chi_tiet_mat) + "); "
+                 "cần xem video")
 
 def todo5_bai3_cau_truc(L):
     """TODO-5 (Bài 3, Facial Landmark 50). Với mỗi (clip, frame):
