@@ -1,0 +1,45 @@
+phan,doi_tuong,vi_tri,quy_tac,muc,bai,chi_tiet
+hoso,cab_2019.mp4,file+ghi_chu,danh_tinh,cao,Ô 2,DANH TINH
+hoso,Nguyen_Van_An_ngap.mp4,file+ghi_chu,danh_tinh,cao,Ô 2,DANH TINH
+hoso,cab_2252.mp4,file+ghi_chu,danh_tinh,cao,Ô 2,DANH TINH
+dms,cab_1002,120-269,end_nho_hon_start,cao,DMS,dòng 4: end < start
+dms,cab_1005,141-146,su_kien_qua_ngan,cao,DMS,dòng 8: eyes_closed 6 frame
+oms,3,ann=15;18,trung_ghe,cao,Bài 1,"ghế S5: ['adult', 'adult']"
+oms,9,ann=51,tre_ghe_lai,cao,Bài 1,TRE O GHE LAI
+oms,12,ann=85,thieu_thuoc_tinh,cao,Bài 1,THIEU belt
+hoso,cab_2033.mp4,consent_id,thieu_phieu,cao,Ô 2,Clip real chưa có mã phiếu đồng ý
+hoso,cab_2042.mp4,consent_id,phieu_khong_hop_le,cao,Ô 2,consent_id=C021: phiếu đã rút hoặc trạng thái không hợp lệ
+hoso,cab_2051.mp4,consent_id,phieu_khong_hop_le,cao,Ô 2,consent_id=C021: phiếu đã rút hoặc trạng thái không hợp lệ
+hoso,cab_2082.mp4,consent_id,phieu_khong_hop_le,cao,Ô 2,consent_id=C045: người tick không phải người tham gia
+hoso,cab_2094.mp4,consent_id,phieu_sai_nguoi,cao,Ô 2,"consent_id=C001: phiếu thuộc person_id=P001, clip thuộc person_id=P002"
+hoso,cab_2115.mp4,consent_id,phieu_khong_hop_le,cao,Ô 2,consent_id=C045: người tick không phải người tham gia
+hoso,cab_2184.mp4,consent_id,phieu_khong_hop_le,cao,Ô 2,consent_id=C021: phiếu đã rút hoặc trạng thái không hợp lệ
+hoso,cab_2214.mp4,consent_id,phieu_khong_hop_le,cao,Ô 2,consent_id=C026: ô tick thiếu/chưa hợp lệ: rut_lai
+hoso,cab_2220.mp4,consent_id,phieu_khong_hop_le,cao,Ô 2,consent_id=C021: phiếu đã rút hoặc trạng thái không hợp lệ
+hoso,cab_2230.mp4,consent_id,phieu_khong_hop_le,cao,Ô 2,consent_id=C026: ô tick thiếu/chưa hợp lệ: rut_lai
+hoso,cab_2242.mp4,consent_id,phieu_khong_hop_le,cao,Ô 2,consent_id=C045: người tick không phải người tham gia
+hoso,cab_2251.mp4,consent_id,phieu_khong_hop_le,cao,Ô 2,consent_id=C026: ô tick thiếu/chưa hợp lệ: rut_lai
+hoso,cab_2255.mp4,consent_id,phieu_khong_hop_le,cao,Ô 2,consent_id=C045: người tick không phải người tham gia
+hoso,cab_2260.mp4,consent_id,phieu_khong_hop_le,cao,Ô 2,consent_id=C026: ô tick thiếu/chưa hợp lệ: rut_lai
+hoso,cab_2275.mp4,consent_id,thieu_phieu,cao,Ô 2,Clip real chưa có mã phiếu đồng ý
+hoso,cab_2279.mp4,consent_id,phieu_khong_hop_le,cao,Ô 2,consent_id=C021: phiếu đã rút hoặc trạng thái không hợp lệ
+hoso,cab_2290.mp4,consent_id,phieu_khong_hop_le,cao,Ô 2,consent_id=C026: ô tick thiếu/chưa hợp lệ: rut_lai
+hoso,syn_0001.png,split,synth_trong_test,cao,Ô 1,Dữ liệu synthetic được đưa vào tập test
+hoso,syn_0002.png,split,synth_trong_test,cao,Ô 1,Dữ liệu synthetic được đưa vào tập test
+hoso,syn_0003.png,split,synth_trong_test,cao,Ô 1,Dữ liệu synthetic được đưa vào tập test
+hoso,P002,split,ro_ri_nguoi,cao,Ô 1,Cùng person_id xuất hiện trong cả train và test
+hoso,ma_tran,khau_trang|dem_ir,o_thieu,tb,Ô 3,Có 7 clip real; mục tiêu tối thiểu 10
+hoso,ma_tran,khau_trang|nang_gat,o_thieu,tb,Ô 3,Có 0 clip real; mục tiêu tối thiểu 10
+hoso,ma_tran,khau_trang|ham,o_thieu,tb,Ô 3,Có 8 clip real; mục tiêu tối thiểu 10
+dms,cab_1001,286-348,su_kien_vs_frame,cao,DMS,"dòng event 3: yawn, 3/63 frame khớp mouth=yawn"
+dms,cab_1003,230-277,frame_thieu_su_kien,cao,DMS,eye=closed liên tục 48 frame; event eyes_closed chỉ phủ 0/48
+dms,cab_1004,300,gia_tri_khong_hop_le,cao,DMS,"frame 300: gaze='', giá trị hợp lệ: ['road', 'mirror', 'cluster', 'side', 'phone']"
+dms,cab_1004,301,gia_tri_khong_hop_le,cao,DMS,"frame 301: gaze='', giá trị hợp lệ: ['road', 'mirror', 'cluster', 'side', 'phone']"
+dms,cab_1004,302,gia_tri_khong_hop_le,cao,DMS,"frame 302: gaze='', giá trị hợp lệ: ['road', 'mirror', 'cluster', 'side', 'phone']"
+dms,cab_1004,303,gia_tri_khong_hop_le,cao,DMS,"frame 303: gaze='', giá trị hợp lệ: ['road', 'mirror', 'cluster', 'side', 'phone']"
+dms,cab_1004,304,gia_tri_khong_hop_le,cao,DMS,"frame 304: gaze='', giá trị hợp lệ: ['road', 'mirror', 'cluster', 'side', 'phone']"
+dms,cab_1004,92-109,su_kien_vs_frame,cao,DMS,dòng event 6: eyes_closed nhưng eye=open tại 92-109
+dms,cab_1007,189-194,su_kien_vs_frame,cao,DMS,dòng event 10: eyes_closed nhưng eye=open tại 189-194
+dms,cab_1007,156-185,chong_lan,cao,DMS,Hai event eyes_closed chồng lấn (dòng 9 và 10)
+dms,cab_1003,154-171,ear_vs_nhan,tb,DMS × Bài 3,"Nhãn eye=open nhưng EAR dưới 45% median mắt mở của clip (trái ảnh median=0.210, EAR bất thường mean=0.040); cần xem video"
+dms,cab_1004,92-109,ear_vs_nhan,tb,DMS × Bài 3,"Nhãn eye=open nhưng EAR dưới 45% median mắt mở của clip (trái ảnh median=0.298, EAR bất thường mean=0.053; phải ảnh median=0.303, EAR bất thường mean=0.063); cần xem video"
