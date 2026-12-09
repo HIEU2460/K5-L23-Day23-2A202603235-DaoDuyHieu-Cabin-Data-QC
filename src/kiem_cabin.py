@@ -140,7 +140,48 @@ def todo1_hoso_phieu(L):
       nguoi_tick = nguoi_tham_gia (tự nguyện), trang_thai khác da_rut.
     Gợi ý: báo theo từng file của manifest, doi_tuong = tên file.
     """
-    pass
+    cac_o_tick = ("muc_dich", "du_lieu", "thoi_han", "rut_lai", "lien_he", "don_vi")
+    for clip in L["manifest"]:
+        # Dữ liệu synthetic không đại diện cho người tham gia thật nên không cần phiếu.
+        if clip.get("source", "").strip().lower() != "real":
+            continue
+
+        consent_id = clip.get("consent_id", "").strip()
+        if not consent_id:
+            flag("hoso", clip["file"], "consent_id", "thieu_phieu", "cao", "Ô 2",
+                 "Clip real chưa có mã phiếu đồng ý")
+            continue
+
+        phieu = L["phieu"].get(consent_id)
+        if phieu is None:
+            flag("hoso", clip["file"], "consent_id", "phieu_khong_ton_tai", "cao", "Ô 2",
+                 f"Không tìm thấy consent_id={consent_id} trong phieu_dong_y.csv")
+            continue
+
+        loi = []
+        if phieu.get("person_id", "").strip() != clip.get("person_id", "").strip():
+            loi.append("sai người tham gia")
+
+        thieu_o = [cot for cot in cac_o_tick if phieu.get(cot, "").strip() != "1"]
+        if thieu_o:
+            loi.append("ô tick thiếu/chưa hợp lệ: " + ", ".join(thieu_o))
+
+        if phieu.get("nguoi_tick", "").strip() != "nguoi_tham_gia":
+            loi.append("người tick không phải người tham gia")
+
+        if phieu.get("trang_thai", "").strip().lower() != "hieu_luc":
+            loi.append("phiếu đã rút hoặc trạng thái không hợp lệ")
+
+        if loi:
+            # Có thể ghi nhiều nguyên nhân trên cùng một cờ; mã rule vẫn là mã QC chuẩn.
+            if phieu.get("person_id", "").strip() != clip.get("person_id", "").strip():
+                flag("hoso", clip["file"], "consent_id", "phieu_sai_nguoi", "cao", "Ô 2",
+                     f"consent_id={consent_id}: phiếu thuộc person_id={phieu.get('person_id', '')}, "
+                     f"clip thuộc person_id={clip.get('person_id', '')}")
+            if thieu_o or phieu.get("nguoi_tick", "").strip() != "nguoi_tham_gia" or \
+                    phieu.get("trang_thai", "").strip().lower() != "hieu_luc":
+                flag("hoso", clip["file"], "consent_id", "phieu_khong_hop_le", "cao", "Ô 2",
+                     f"consent_id={consent_id}: " + "; ".join(loi))
 
 def todo2_hoso_chia_tap_ma_tran(L):
     """TODO-2 (Ô 1, Ô 3).
@@ -231,7 +272,7 @@ def main():
     ap.add_argument("lo"); ap.add_argument("--out", default="report.csv")
     a = ap.parse_args()
     L = nap_lo(a.lo)
-    for fn in (hoso_danh_tinh_co_ban, hoso_thieu_phieu_co_ban, dms_bang_su_kien, oms_bai1_co_ban,
+    for fn in (hoso_danh_tinh_co_ban, dms_bang_su_kien, oms_bai1_co_ban,
                todo1_hoso_phieu, todo2_hoso_chia_tap_ma_tran, todo3_dms_su_kien_vs_frame, todo4_dms_ear,
                todo5_bai3_cau_truc, todo6_bai2_mat_na, todo7_bai4_pose,
                tuychon_danh_tinh_nang_cao, tuychon_dms_mar_kich_ban, tuychon_oms_nang_cao, tuychon_bai3_vi_tri):
