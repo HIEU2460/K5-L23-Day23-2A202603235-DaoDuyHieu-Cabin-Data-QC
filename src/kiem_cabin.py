@@ -390,33 +390,291 @@ def todo4_dms_ear(L):
                  "Nhãn eye=open nhưng EAR dưới 45% median mắt mở của clip (" + "; ".join(chi_tiet_mat) + "); "
                  "cần xem video")
 
+
 def todo5_bai3_cau_truc(L):
-    """TODO-5 (Bài 3, Facial Landmark 50). Với mỗi (clip, frame):
-    - Point ID lặp trong group; skeleton thiếu hẳn (mọi điểm của skeleton không có dòng nào);
-    - điểm vừa occluded=1 vừa outside=1;
-    - trái/phải THEO ẢNH: trung bình x của mattrai (14–21) phải nhỏ hơn matphai (22–29);
-      longmaytrai (0–4) nhỏ hơn longmayphai (5–9).
-    Gộp các frame liền nhau bằng gop_frame() để báo theo đoạn.
-    """
-    pass
+    """TODO-5: DMS Facial Landmark 50."""
+    from collections import defaultdict
+
+    events = defaultdict(list)
+
+    def add(clip, frame, rule, detail, level="tb"):
+        events[(clip, rule, detail, level)].append(frame)
+
+    for (clip, frame), rows in L["diem"].items():
+        groups = defaultdict(list)
+        for row in rows:
+            groups[row.get("group", "")].append(row)
+
+        for group, points in groups.items():
+            ids = [str(p.get("point_id", "")).strip() for p in points]
+            duplicates = sorted({pid for pid in ids if ids.count(pid) > 1})
+            if duplicates:
+                add(clip, frame, "trung_point_id",
+                    f"group={group}; point_id trùng: {duplicates}")
+
+            present = {p.get("skeleton", "").strip() for p in points}
+            missing = sorted(set(SKELETON) - present)
+            if missing:
+                add(clip, frame, "dms_skeleton_thieu",
+                    f"group={group}; skeleton không có dòng: {missing}")
+
+            invalid = [
+                p.get("point_id", "?") for p in points
+                if p.get("occluded", "").strip() == "1"
+                and p.get("outside", "").strip() == "1"
+            ]
+            if invalid:
+                add(clip, frame, "occ_va_out",
+                    f"group={group}; điểm vừa occluded vừa outside: {invalid}")
+
+            def mean_x(skeleton):
+                values = []
+                for p in points:
+                    if p.get("skeleton") != skeleton:
+                        continue
+                    if p.get("outside", "").strip() != "0":
+                        continue
+                    try:
+                        values.append(float(p["x"]))
+                    except (ValueError, TypeError, KeyError):
+                        pass
+                return sum(values) / len(values) if values else None
+
+            for left, right in (
+                ("mattrai", "matphai"),
+                ("longmaytrai", "longmayphai"),
+            ):
+                lx, rx = mean_x(left), mean_x(right)
+                if lx is not None and rx is not None and lx >= rx:
+                    add(clip, frame, "dao_trai_phai",
+                        f"group={group}; {left}/{right} đảo trái phải theo ảnh")
+
+    for (clip, rule, detail, level), frames in events.items():
+        for first, last in gop_frame(sorted(set(int(f) for f in frames))):
+            flag("dms", clip, f"{first}-{last}", rule, level,
+                 "DMS × Bài 3", detail)
+
 
 def todo6_bai2_mat_na(L):
-    """TODO-6 (Bài 2, mặt nạ dây an toàn; category 'seatbelt', attributes part/seat).
-    - person belt=fastened mà ghế đó không có mặt nạ part=diagonal;
-    - cổ tay (pose 10, 11) Visible nằm trong mặt nạ dây chéo -> mặt nạ phủ tay (chỉ tô pixel nhìn thấy);
-    - hai mặt nạ trùng nhau > 30% diện tích mặt nạ nhỏ hơn.
-    Gợi ý: vẽ polygon ra ảnh nhị phân bằng PIL.ImageDraw.polygon rồi so pixel (numpy).
-    """
-    pass
+    """TODO-6: OMS Seatbelt Mask."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    images = L["coco"].get("images", [])
+    dimensions = {
+        int(im["id"]): (int(im["width"]), int(im["height"]))
+        for im in images
+    }
+
+    for image_id, anns in L["anh"].items():
+        image_id = int(image_id)
+        width, height = dimensions.get(image_id, (1280, 800))
+
+        persons = [
+            a for a in anns
+            if L["ten_lop"].get(a.get("category_id")) == "person"
+        ]
+        belts = [
+            a for a in anns
+            if L["ten_lop"].get(a.get("category_id")) == "seatbelt"
+            and a.get("attributes", {}).get("part") == "diagonal"
+        ]
+
+        def make_mask(ann):
+            mask = Image.new("1", (width, height), 0)
+            draw = ImageDraw.Draw(mask)
+            for polygon in ann.get("segmentation", []):
+                if len(polygon) < 6:
+                    continue
+                coords = [
+                    (float(polygon[i]), float(polygon[i + 1]))
+                    for i in range(0, len(polygon) - 1, 2)
+                ]
+                draw.polygon(coords, fill=1)
+            return np.asarray(mask, dtype=bool)
+
+        mask_records = []
+        for belt in belts:
+            mask = make_mask(belt)
+            area = int(mask.sum())
+            if area:
+                mask_records.append((belt, mask, area))
+
+        # Person belt=fastened nhưng không có diagonal mask cùng ghế.
+        # Ghế được xác định theo trung điểm hai điểm hông 12–13.
+        for person in persons:
+            attrs = person.get("attributes", {})
+            if attrs.get("belt") != "fastened":
+                continue
+
+            person_id = int(person["id"])
+            pose = L["pose"].get(person_id, {})
+            hips = []
+
+            for point_id in (12, 13):
+                point = pose.get(point_id)
+                if not point:
+                    continue
+                if point.get("outside", "").strip() != "0":
+                    continue
+                if point.get("occluded", "").strip() != "0":
+                    continue
+                try:
+                    hips.append((float(point["x"]), float(point["y"])))
+                except (ValueError, TypeError, KeyError):
+                    continue
+
+            # Không đủ hai điểm hông Visible thì chưa kết luận được seat.
+            if len(hips) != 2:
+                continue
+
+            hip_x = sum(p[0] for p in hips) / 2
+            hip_y = sum(p[1] for p in hips) / 2
+
+            seat = None
+            for seat_name, bounds in L["vung_ghe"].items():
+                x1, y1, x2, y2 = map(float, bounds)
+                if x1 <= hip_x <= x2 and y1 <= hip_y <= y2:
+                    seat = seat_name
+                    break
+
+            if seat is None:
+                continue
+
+            matching = [
+                b for b in belts
+                if b.get("attributes", {}).get("seat") == seat
+            ]
+            if not matching:
+                flag("oms", image_id, f"ann={person_id}",
+                     "thieu_mat_na", "tb", "OMS × Bài 2",
+                     f"Person belt=fastened, seat theo hông={seat}, "
+                     f"không có mask part=diagonal.")
+
+        # Visible wrist nằm trong mask diagonal của đúng ghế.
+        for person in persons:
+            person_id = int(person["id"])
+            seat = person.get("attributes", {}).get("seat")
+            pose = L["pose"].get(person_id, {})
+            wrist_points = []
+
+            for point_id in (10, 11):
+                p = pose.get(point_id)
+                if not p:
+                    continue
+                if p.get("outside", "").strip() != "0":
+                    continue
+                if p.get("occluded", "").strip() != "0":
+                    continue
+                try:
+                    x, y = float(p["x"]), float(p["y"])
+                except (ValueError, TypeError, KeyError):
+                    continue
+                wrist_points.append((point_id, x, y))
+
+            for belt, mask, area in mask_records:
+                if belt.get("attributes", {}).get("seat") != seat:
+                    continue
+                covered = []
+                for point_id, x, y in wrist_points:
+                    px, py = round(x), round(y)
+                    if 0 <= px < width and 0 <= py < height and mask[py, px]:
+                        covered.append(point_id)
+
+                if covered:
+                    flag("oms", image_id,
+                         f"ann={person_id};{belt['id']}",
+                         "mat_na_phu_tay", "tb", "OMS × Bài 2",
+                         f"Mask diagonal seat={seat} phủ cổ tay Visible {covered}.")
+
+        # Hai diagonal masks trùng nhau >30% diện tích mask nhỏ hơn.
+        for i in range(len(mask_records)):
+            ann_a, mask_a, area_a = mask_records[i]
+            for j in range(i + 1, len(mask_records)):
+                ann_b, mask_b, area_b = mask_records[j]
+                intersection = int(np.logical_and(mask_a, mask_b).sum())
+                ratio = intersection / min(area_a, area_b)
+                if ratio > 0.30:
+                    flag("oms", image_id,
+                         f"ann={ann_a['id']};ann={ann_b['id']}",
+                         "oms_mask_overlap", "tb", "OMS × Bài 2",
+                         f"Hai mask diagonal overlap {ratio:.1%} diện tích mask nhỏ hơn.")
+
 
 def todo7_bai4_pose(L):
-    """TODO-7 (Bài 4, pose 17 điểm, L = trái ảnh = số lẻ).
-    - person không có skeleton nào;
-    - điểm vừa occluded=1 vừa outside=1;
-    - dưới 6 điểm Visible mà scope khác UNCERTAIN_SCOPE (khi còn mốc đầu 1–5);
-    - L/R theo ảnh: x(7) < x(6) và x(13) < x(12). KHÔNG kiểm cổ tay: khoanh tay là hợp lệ.
-    """
-    pass
+    """TODO-7: OMS Pose 17 điểm."""
+    persons = {
+        int(a["id"]): (int(image_id), a)
+        for image_id, anns in L["anh"].items()
+        for a in anns
+        if L["ten_lop"].get(a.get("category_id")) == "person"
+    }
+
+    # Person không có skeleton.
+    for person_id, (image_id, person) in persons.items():
+        if person_id not in L["pose"] or not L["pose"][person_id]:
+            flag("oms", image_id, f"ann={person_id}",
+                 "pose_thieu_skeleton", "cao", "OMS × Bài 4",
+                 "Person annotation không có skeleton Pose.")
+
+    for person_id, points in L["pose"].items():
+        if not points:
+            continue
+
+        image_id = int(next(iter(points.values()))["image_id"])
+
+        invalid = [
+            pid for pid, p in points.items()
+            if p.get("occluded", "").strip() == "1"
+            and p.get("outside", "").strip() == "1"
+        ]
+        if invalid:
+            flag("oms", image_id, f"ann={person_id}",
+                 "pose_occluded_outside", "tb", "OMS × Bài 4",
+                 f"Điểm vừa occluded vừa outside: {sorted(invalid)}.")
+
+        visible = {}
+        for pid, p in points.items():
+            if p.get("outside", "").strip() != "0":
+                continue
+            if p.get("occluded", "").strip() != "0":
+                continue
+            try:
+                visible[int(pid)] = (float(p["x"]), float(p["y"]))
+            except (ValueError, TypeError, KeyError):
+                continue
+
+        # Dưới ngưỡng Visible phải có UNCERTAIN_SCOPE.
+        scope_values = [
+            str(p.get("scope", "")).strip()
+            for p in points.values()
+        ]
+        missing_scope = any(not scope for scope in scope_values)
+        invalid_scope = any(
+            scope and scope != "UNCERTAIN_SCOPE"
+            for scope in scope_values
+        )
+
+        if len(visible) < NGUONG_POSE_VISIBLE:
+            if missing_scope or invalid_scope:
+                flag("oms", image_id, f"ann={person_id}",
+                     "pose_thieu_scope", "tb", "OMS × Bài 4",
+                     f"Chỉ có {len(visible)}/17 điểm Visible nhưng "
+                     f"scope thiếu hoặc khác UNCERTAIN_SCOPE; "
+                     f"scope={sorted(set(scope_values))}.")
+
+
+        # L/R theo ảnh: không kiểm tra cổ tay.
+        for left_id, right_id in ((7, 6), (13, 12)):
+            if left_id not in visible or right_id not in visible:
+                continue
+            lx = visible[left_id][0]
+            rx = visible[right_id][0]
+            if lx >= rx:
+                flag("oms", image_id, f"ann={person_id}",
+                     "pose_dao_lr", "tb", "OMS × Bài 4",
+                     f"x({left_id})={lx:.2f} không nhỏ hơn x({right_id})={rx:.2f}.")
+
 
 # =====================================================================
 # TUỲ CHỌN (+)

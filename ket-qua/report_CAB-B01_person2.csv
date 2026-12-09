@@ -1,0 +1,13 @@
+﻿phan,doi_tuong,vi_tri,quy_tac,muc,bai,chi_tiet
+dms,cab_1002,30-60,dao_trai_phai,tb,DMS × Bài 3,group=F1; mattrai/matphai đảo trái phải theo ảnh
+dms,cab_1002,30-60,dao_trai_phai,tb,DMS × Bài 3,group=F1; longmaytrai/longmayphai đảo trái phải theo ảnh
+dms,cab_1005,200-209,trung_point_id,tb,DMS × Bài 3,group=F1; point_id trùng: ['20']
+dms,cab_1006,20-80,dms_skeleton_thieu,tb,DMS × Bài 3,group=F1; skeleton không có dòng: ['longmayphai']
+dms,cab_1006,220-230,occ_va_out,tb,DMS × Bài 3,group=F1; điểm vừa occluded vừa outside: ['27']
+oms,17,ann=117,thieu_mat_na,tb,OMS × Bài 2,"Person belt=fastened, seat theo hông=S2, không có mask part=diagonal."
+oms,21,ann=145;146,mat_na_phu_tay,tb,OMS × Bài 2,Mask diagonal seat=S1 phủ cổ tay Visible [10].
+oms,31,ann=206,pose_thieu_skeleton,cao,OMS × Bài 4,Person annotation không có skeleton Pose.
+oms,23,ann=160,pose_dao_lr,tb,OMS × Bài 4,x(7)=391.10 không nhỏ hơn x(6)=219.10.
+oms,23,ann=160,pose_dao_lr,tb,OMS × Bài 4,x(13)=359.50 không nhỏ hơn x(12)=247.90.
+oms,26,ann=180,pose_occluded_outside,tb,OMS × Bài 4,Điểm vừa occluded vừa outside: [14].
+oms,28,ann=194,pose_thieu_scope,tb,OMS × Bài 4,Chỉ có 5/17 điểm Visible nhưng scope thiếu hoặc khác UNCERTAIN_SCOPE; scope=[''].
