@@ -71,6 +71,14 @@ class GradingTest(unittest.TestCase):
 
 
 class StudentToolsTest(unittest.TestCase):
+    def test_missing_all_landmarks_flags_skeleton_for_frame(self):
+        from collections import defaultdict
+        L = {"frames": {"clip": [{"frame": "7"}]}, "diem": defaultdict(list)}
+        with patch.object(qc, "FLAGS", []):
+            qc.todo5_bai3_cau_truc(L)
+            self.assertEqual([(f["quy_tac"], f["vi_tri"]) for f in qc.FLAGS],
+                             [("thieu_skeleton", "7-7")])
+
     def test_missing_age_can_be_reported_alongside_duplicate_seat(self):
         with patch.object(qc, "FLAGS", []):
             qc.oms_bai1_co_ban({"ten_lop": {1: "person"}, "anh": {1: [

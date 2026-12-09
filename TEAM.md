@@ -8,8 +8,8 @@
 
 | Thứ tự | Thành viên | Phần việc chính | Bàn giao |
 | --- | --- | --- | --- |
-| 1 | Đào Duy Hiếu · `HIEU2460` | Hồ sơ và DMS: TODO-1 đến TODO-4; chạy và đánh giá phần mình trên lô luyện; ghi các issue hồ sơ/DMS tương ứng (`I-002`–`I-025`). | Hoàn thiện các hàm TODO-1–4 trong `src/kiem_cabin.py`; bàn giao báo cáo cá nhân `report/team/HIEU2460_DaoDuyHieu.md`. |
-| 2 | Phạm Hoàng Minh · `hoangminhk20hubt@gmail.com` | Nhãn landmark DMS và OMS: TODO-5 đến TODO-7; xác minh cờ bằng ảnh/video. | Phối hợp kiểm chéo phần TODO-5–7 (do chưa kịp đẩy commit lên nhánh chung, Người 3 đã tích hợp hoàn thiện TODO-5–7 và phần `+` khi tổng hợp lô). |
+| 1 | Đào Duy Hiếu · `2A202603235` · GitHub `HIEU2460` | Hồ sơ và DMS: TODO-1 đến TODO-4; chạy và đánh giá phần mình trên lô luyện; ghi các issue hồ sơ/DMS tương ứng (`I-002`–`I-025`). | Hoàn thiện các hàm TODO-1–4 trong `src/kiem_cabin.py`; bàn giao báo cáo cá nhân `report/team/2A202603235_DaoDuyHieu.md`. |
+| 2 | Phạm Hoàng Minh · `2A202603064` · `hoangminhk20hubt@gmail.com` | Nhãn landmark DMS và OMS: TODO-5 đến TODO-7; xác minh cờ bằng ảnh/video. | Phối hợp kiểm chéo phần TODO-5–7 (do chưa kịp đẩy commit lên nhánh chung, Người 3 đã tích hợp hoàn thiện TODO-5–7 và phần `+` khi tổng hợp lô). |
 | 3 | Phạm Vũ Tùng Dương · `2A202603319` · `markettb89@gmail.com` | Tích hợp hoàn thiện script (`TODO-5–7` + 4 nhóm `+`), chạy lại toàn bộ lô luyện & lô chấm, xuất ảnh bằng chứng, tổng hợp 52 issue (`ket-qua/issue_list.csv`), prompt AI + unit test (`ket-qua/prompt_ai.md`, `tests/test_qc.py`), Ô 4 (`report/team/group_report.md`) và rà soát hồ sơ nộp. | `src/kiem_cabin.py`, `ket-qua/report_CAB-B01.csv`, `ket-qua/issue_list.csv`, `ket-qua/issue/`, `ket-qua/prompt_ai.md`, `report/team/group_report.md`, `report/team/2A202603319_PhamVuTungDuong.md`. |
 
 > TODO-5 kiểm tra Facial Landmark 50 điểm trong DMS; TODO-6 kiểm tra mặt nạ dây an toàn trong OMS; TODO-7 kiểm tra pose 17 điểm trong OMS. Người 2 phụ trách cả ba mục này.

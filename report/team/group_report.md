@@ -4,7 +4,7 @@ Người lập: Phạm Vũ Tùng Dương (tổng hợp cùng Đào Duy Hiếu)  
 
 ## 1. Máy quét gì
 
-Script [kiem_cabin.py](file:///Users/poseidon/K5-L23-Day23-2A202603235-DaoDuyHieu-Cabin-Data-QC/src/kiem_cabin.py) quét toàn bộ lô `lo/CAB-B01` và xuất 71 cờ tại [report_CAB-B01.csv](file:///Users/poseidon/K5-L23-Day23-2A202603235-DaoDuyHieu-Cabin-Data-QC/ket-qua/report_CAB-B01.csv):
+Script [kiem_cabin.py](../../src/kiem_cabin.py) quét toàn bộ lô `lo/CAB-B01` và xuất 71 cờ tại [report_CAB-B01.csv](../../ket-qua/report_CAB-B01.csv):
 
 | Phần | Số mục quét | Số cờ | Cờ mức cao |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Script [kiem_cabin.py](file:///Users/poseidon/K5-L23-Day23-2A202603235-DaoDuyHie
 
 ## 2. Người xem gì
 
-- **Đã xác minh trực tiếp (bảng/ảnh/biểu đồ)**: **52 cờ** trong [issue_list.csv](file:///Users/poseidon/K5-L23-Day23-2A202603235-DaoDuyHieu-Cabin-Data-QC/ket-qua/issue_list.csv) (`18` hồ sơ từ bảng CSV nguồn, `16` DMS bằng frame/EAR từ `src/xem.py` + CSV, và **toàn bộ `18/18` cờ OMS** gồm **đủ `11/11` cờ OMS mức cao** + `7` cờ OMS nâng cao bằng ảnh chú thích trong `ket-qua/issue/`).
+- **Đã xác minh trực tiếp (bảng/ảnh/biểu đồ)**: **52 cờ** trong [issue_list.csv](../../ket-qua/issue_list.csv) (`18` hồ sơ từ bảng CSV nguồn, `16` DMS bằng frame/EAR từ `src/xem.py` + CSV, và **toàn bộ `18/18` cờ OMS** gồm **đủ `11/11` cờ OMS mức cao** + `7` cờ OMS nâng cao bằng ảnh chú thích trong `ket-qua/issue/`).
 - **Trong số 52 mục đã xác minh**: **48 lỗi thật** (`loi_that`), **4 ca hợp lệ** (`hop_le` — bốn ghế trẻ em thực sự trống ở `oms_10, 18, 37, 39`) -> **precision ước lượng = 92,3% (48/52)**; riêng toàn bộ 53 cờ mức cao không có cờ nhầm sau khi loại bỏ bẫy `"GPS tắt"`.
 - **Mẫu kiểm tay ngoài cờ (mục KHÔNG bị cờ)**: đã mở kiểm tra **5 ảnh OMS** (`oms_0001.jpg`, `oms_0007.jpg`, `oms_0014.jpg`, `oms_0022.jpg`, `oms_0029.jpg`, bao gồm các ca biên: người lớn bế trẻ ở S3, trẻ trong `child_seat` ở S4, người khoanh tay ở S2, người bị che dưới cổ có `UNCERTAIN_SCOPE` ở S5), thấy **0 lỗi lọt** -> ước lượng tỷ lệ lỗi lọt trên mẫu kiểm ngoài cờ ≈ **0% (0/5)** (lưu ý cỡ mẫu 5 ảnh vẫn chưa phủ hết các lỗi hình học tinh vi).
 

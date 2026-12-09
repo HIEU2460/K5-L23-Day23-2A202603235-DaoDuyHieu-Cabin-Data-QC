@@ -437,6 +437,9 @@ def todo5_bai3_cau_truc(L):
             for p in pts:
                 by_group[p["group"]].append(p)
             has_dup = has_miss = has_occ_out = has_swap = False
+            if not by_group:
+                has_miss = True
+                missing_names.update(tat_ca_skel)
             for gpts in by_group.values():
                 pids = [int(p["point_id"]) for p in gpts]
                 if len(pids) != len(set(pids)):
