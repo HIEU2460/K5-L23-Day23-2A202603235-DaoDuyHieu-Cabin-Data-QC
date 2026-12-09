@@ -1,7 +1,0 @@
-nhom_ky_nang,buoi,diem_1_den_3,bang_chung (1 câu),viec_cu_the_truoc_Day24
-"Thu thập (theo yêu cầu, theo lỗi model, dataset công khai)",Day 16,1,"Trong QC Day 23 đã xác định ba ô phụ kiện và ánh sáng thiếu dữ liệu thực so với mục tiêu trong muc_tieu.json.","Lập danh sách điều kiện cần thu bổ sung cho ba ô thiếu và đối chiếu phiếu đồng ý."
-Synthetic & domain gap,Day 17–18,1,"TODO-2 phát hiện ba mẫu synthetic syn_0001–0003 nằm trong tập test của CAB-B01.","So sánh một mẫu synthetic với dữ liệu thực và giải thích lý do giữ synthetic ngoài tập test."
-Pipeline & active learning,Day 19,1,"Đã chạy quy trình quét CAB-B01 rồi chọn cờ hồ sơ/DMS để đối chiếu dữ liệu nguồn và ghi issue.","Sơ đồ hóa quy trình từ quét cờ đến kiểm tay và nêu cách ưu tiên mẫu cần kiểm tiếp."
-Road elements & SVM,Day 20,1,"Repo Cabin Data QC hiện không có bài thực hành road elements hoặc SVM để đối chiếu.","Ôn một ví dụ phân loại road element bằng SVM và ghi lại đặc trưng cùng nhãn sử dụng."
-Gán nhãn DMS & OMS,Day 21–22,2,"Đã kiểm chéo TODO-5 trên lô luyện và bổ sung kiểm tra frame thiếu toàn bộ landmark.","Ôn quy tắc landmark và trao đổi với nhóm về việc phát hiện group bị thiếu."
-"Cabin: thu, đồng ý, script QC",Day 23,2,"Hoàn thiện TODO-1–4 và rà các cờ hồ sơ/DMS trong issue list.","Xem lại kết quả kiểm chéo và chuẩn bị giải thích một issue trước Day 24."
