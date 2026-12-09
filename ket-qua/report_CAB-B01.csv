@@ -1,7 +1,6 @@
 phan,doi_tuong,vi_tri,quy_tac,muc,bai,chi_tiet
-hoso,cab_2019.mp4,file+ghi_chu,danh_tinh,cao,Ô 2,DANH TINH
-hoso,Nguyen_Van_An_ngap.mp4,file+ghi_chu,danh_tinh,cao,Ô 2,DANH TINH
-hoso,cab_2252.mp4,file+ghi_chu,danh_tinh,cao,Ô 2,DANH TINH
+hoso,Nguyen_Van_An_ngap.mp4,file,danh_tinh_ten,cao,Ô 2,Tên thật dạng Ho_Ten trong tên file
+hoso,cab_2252.mp4,ghi_chu,danh_tinh_gps,cao,Ô 2,Tọa độ GPS trong ghi chú
 dms,cab_1002,120-269,end_nho_hon_start,cao,DMS,dòng 4: end < start
 dms,cab_1005,141-146,su_kien_qua_ngan,cao,DMS,dòng 8: eyes_closed 6 frame
 oms,3,ann=15;18,trung_ghe,cao,Bài 1,"ghế S5: ['adult', 'adult']"
@@ -43,3 +42,31 @@ dms,cab_1007,189-194,su_kien_vs_frame,cao,DMS,dòng event 10: eyes_closed nhưng
 dms,cab_1007,156-185,chong_lan,cao,DMS,Hai event eyes_closed chồng lấn (dòng 9 và 10)
 dms,cab_1003,154-171,ear_vs_nhan,tb,DMS × Bài 3,"Nhãn eye=open nhưng EAR dưới 45% median mắt mở của clip (trái ảnh median=0.210, EAR bất thường mean=0.040); cần xem video"
 dms,cab_1004,92-109,ear_vs_nhan,tb,DMS × Bài 3,"Nhãn eye=open nhưng EAR dưới 45% median mắt mở của clip (trái ảnh median=0.298, EAR bất thường mean=0.053; phải ảnh median=0.303, EAR bất thường mean=0.063); cần xem video"
+dms,cab_1002,30-60,dao_trai_phai,cao,Bài 3,Đảo trái/phải theo ảnh (mattrai/longmaytrai không ở bên trái matphai/longmayphai) tại 30-60
+dms,cab_1005,200-209,trung_point_id,cao,Bài 3,Trùng point_id trong group tại frame 200-209
+dms,cab_1006,20-80,thieu_skeleton,cao,Bài 3,Thiếu skeleton (longmayphai) tại frame 20-80
+dms,cab_1006,220-230,occ_va_out,cao,Bài 3,Điểm vừa occluded=1 vừa outside=1 tại frame 220-230
+oms,17,ann=117,thieu_mat_na,cao,Bài 2,Person #117 ghế S2 belt=fastened nhưng thiếu mặt nạ diagonal
+oms,19,ann=131;132,mat_na_trung,cao,Bài 2,Hai mặt nạ dây #131 và #132 chồng nhau 91.6%
+oms,21,ann=146;145,mat_na_phu_tay,cao,Bài 2,Mặt nạ dây chéo #146 phủ cổ tay pose 10 (Visible) của person #145
+oms,23,ann=160,pose_dao_lr,cao,Bài 4,Pose #160 đảo trái/phải theo ảnh ở vai hoặc hông
+oms,26,ann=180,pose_occ_out,cao,Bài 4,Pose #180 có điểm vừa occluded vừa outside: [14]
+oms,28,ann=194,pose_thieu_scope,cao,Bài 4,Pose #194 chỉ có 5 điểm Visible (< 6) nhưng thiếu UNCERTAIN_SCOPE
+oms,31,ann=206,thieu_pose,cao,Bài 4,Person #206 không có pose skeleton
+hoso,cab_2078.mp4,ghi_chu,danh_tinh_gps_nang_cao,cao,Ô 2,Tọa độ không có chữ GPS trong ghi chú
+hoso,tran.thi.binh_dms03.mp4,file,danh_tinh_ten_nang_cao,cao,Ô 2,Tên thật chữ thường/nối dấu chấm trong tên file
+hoso,cab_2276.mp4,ghi_chu,danh_tinh_bien_so,cao,Ô 2,Biển số xe trong ghi chú
+dms,cab_1003,,lech_kich_ban,tb,DMS,"Kịch bản DMS-03: kỳ vọng {'eyes_closed': 2}, thực tế {'eyes_closed': 1}"
+dms,cab_1005,,lech_kich_ban,tb,DMS,"Kịch bản DMS-05: kỳ vọng {}, thực tế {'eyes_closed': 1}"
+dms,cab_1007,,lech_kich_ban,tb,DMS,"Kịch bản DMS-07: kỳ vọng {'eyes_closed': 1}, thực tế {'eyes_closed': 2}"
+dms,cab_1008,125-175,mar_vs_nhan,tb,DMS × Bài 3,MAR môi trong >= 0.55 liên tục 51 frame (125-175) nhưng mouth != yawn
+oms,10,ann=63,ghe_tre_khong_tre,thap,Bài 1,Ghế trẻ em #63 (S3) không có nhãn trẻ cùng ghế; cần mở ảnh kiểm
+oms,15,ann=107;106,ghe_tre_lech,cao,Bài 1,Person #107 nằm trong child_seat #106 (S4) nhưng gán seat=S5
+oms,18,ann=128,ghe_tre_khong_tre,thap,Bài 1,Ghế trẻ em #128 (S5) không có nhãn trẻ cùng ghế; cần mở ảnh kiểm
+oms,33,ann=219,belt_khong_can_cu,tb,Bài 1,"Person #219 belt=fastened nhưng hai vai (6, 7) đều không Visible"
+oms,36,ann=237,ghe_tre_khong_tre,thap,Bài 1,Ghế trẻ em #237 (S3) không có nhãn trẻ cùng ghế; cần mở ảnh kiểm
+oms,37,ann=242,ghe_tre_khong_tre,thap,Bài 1,Ghế trẻ em #242 (S4) không có nhãn trẻ cùng ghế; cần mở ảnh kiểm
+oms,38,ann=246,seat_theo_hong,tb,Bài 1 × Bài 4,Person #246 gán seat=S4 nhưng trung điểm hông nằm ở S3
+oms,39,ann=257,ghe_tre_khong_tre,thap,Bài 1,Ghế trẻ em #257 (S4) không có nhãn trẻ cùng ghế; cần mở ảnh kiểm
+dms,cab_1001,180-181,nhay_diem,tb,Bài 3,Skeleton nhảy > 10% bề rộng mặt giữa hai frame liên tiếp tại 180-181
+dms,cab_1007,90-90,diem_ngoai_hop,tb,Bài 3,Có điểm landmark nằm ngoài hộp mặt tại frame 90-90
